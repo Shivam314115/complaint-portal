@@ -1,0 +1,28 @@
+html,
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+}
+
+button.submit-btn,
+button[type="submit"].submit-btn {
+  min-height: 58px !important;
+  border-radius: 999px !important;
+  background: #2f6df6 !important;
+  border: 1px solid #2f6df6 !important;
+  color: #ffffff !important;
+  font-size: 1.08rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+button.submit-btn:hover,
+button[type="submit"].submit-btn:hover {
+  background: #245fe3 !important;
+  border-color: #245fe3 !important;
+}
+
+button.submit-btn-sm {
+  min-height: 40px !important;
+  padding: 8px 18px !important;
+  font-size: 0.9rem !important;
+}

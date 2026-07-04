@@ -1,0 +1,285 @@
+<div class="portal-container">
+  <!-- Notifications -->
+  <div *ngIf="successMessage()" class="alert alert-success animate-fade-in">
+    <span class="icon">Success</span>
+    <span class="message">{{ successMessage() }}</span>
+    <button class="close-btn" (click)="clearMessages()">×</button>
+  </div>
+
+  <div *ngIf="errorMessage()" class="alert alert-danger animate-fade-in">
+    <span class="icon">Error</span>
+    <span class="message">{{ errorMessage() }}</span>
+    <button class="close-btn" (click)="clearMessages()">×</button>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="logo-icon">CM</span>
+      <h1>Enterprise Complaint Portal</h1>
+    </div>
+    <div *ngIf="token()" class="user-status-bar">
+      <div class="user-info">
+        <span class="user-avatar">{{ userName()?.substring(0,1)?.toUpperCase() }}</span>
+        <div class="user-text">
+          <span class="user-name">{{ userName() }}</span>
+          <span class="badge" [ngClass]="userRole() === 'ROLE_ADMIN' ? 'badge-admin' : 'badge-user'">
+            {{ userRole() === 'ROLE_ADMIN' ? 'Admin' : 'User' }}
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-secondary logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Auth Screen -->
+  <main *ngIf="screen() === 'auth'" class="auth-screen animate-fade-in">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button [class.active]="authMode() === 'login'" (click)="setAuthMode('login')">Sign In</button>
+        <button [class.active]="authMode() === 'register'" (click)="setAuthMode('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form *ngIf="authMode() === 'login'" (submit)="$event.preventDefault(); login()" class="auth-form">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Please sign in to access your portal</p>
+
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" [ngModel]="loginEmail()" (ngModelChange)="loginEmail.set($event)" name="loginEmail" required placeholder="name@company.com" autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-field">
+            <input [type]="showLoginPassword() ? 'text' : 'password'" id="login-password" [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" name="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button"
+                    class="password-toggle"
+                    [attr.aria-label]="showLoginPassword() ? 'Hide password' : 'Show password'"
+                    [title]="showLoginPassword() ? 'Hide password' : 'Show password'"
+                    (click)="toggleLoginPasswordVisibility()">
+              <span>{{ showLoginPassword() ? '◉' : '◌' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-btn w-100">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form *ngIf="authMode() === 'register'" (submit)="$event.preventDefault(); register()" class="auth-form">
+        <h2>Create Account</h2>
+        <p class="subtitle">Join our secure complaint management platform</p>
+
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" [ngModel]="name()" (ngModelChange)="name.set($event)" name="name" required placeholder="John Doe" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required placeholder="john.doe@example.com" autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password (min. 8 characters)</label>
+          <div class="password-field">
+            <input [type]="showRegisterPassword() ? 'text' : 'password'" id="reg-password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required placeholder="••••••••" autocomplete="new-password">
+            <button type="button"
+                    class="password-toggle"
+                    [attr.aria-label]="showRegisterPassword() ? 'Hide password' : 'Show password'"
+                    [title]="showRegisterPassword() ? 'Hide password' : 'Show password'"
+                    (click)="toggleRegisterPasswordVisibility()">
+              <span>{{ showRegisterPassword() ? '◉' : '◌' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-btn w-100">Create Account</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- User Dashboard Screen -->
+  <main *ngIf="screen() === 'user'" class="dashboard-screen user-dashboard animate-fade-in">
+    <div class="dashboard-grid">
+      <!-- Create Complaint Panel -->
+      <section class="panel create-panel">
+        <div class="panel-header">
+          <h2>Submit a Complaint</h2>
+        </div>
+        <form (submit)="$event.preventDefault(); createComplaint()" class="dashboard-form">
+          <div class="form-group">
+            <label for="comp-title">Title</label>
+            <input type="text" id="comp-title" [ngModel]="compTitle()" (ngModelChange)="compTitle.set($event)" name="compTitle" required placeholder="Brief summary of the issue">
+          </div>
+
+          <div class="form-group">
+            <label for="comp-category">Category</label>
+            <input type="text" id="comp-category" [ngModel]="compCategory()" (ngModelChange)="compCategory.set($event)" name="compCategory" required placeholder="e.g. IT support, HR, Facilities">
+          </div>
+
+          <div class="form-group">
+            <label for="comp-priority">Priority</label>
+            <select id="comp-priority" [ngModel]="compPriority()" (ngModelChange)="compPriority.set($event)" name="compPriority" class="form-select">
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="CRITICAL">Critical</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="comp-desc">Detailed Description</label>
+            <textarea id="comp-desc" [ngModel]="compDescription()" (ngModelChange)="compDescription.set($event)" name="compDescription" required placeholder="Describe the issue in detail..." rows="6"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary submit-btn w-100">Submit</button>
+        </form>
+      </section>
+
+      <!-- View Complaints Panel -->
+      <section class="panel list-panel">
+        <div class="panel-header">
+          <h2>My Complaints</h2>
+          <button class="btn btn-secondary btn-sm" (click)="loadComplaints()" title="Refresh List">Refresh</button>
+        </div>
+        
+        <div class="complaints-list">
+          <div *ngIf="complaints().length === 0" class="empty-state">
+            <span class="empty-icon">No records</span>
+            <p>You have not submitted any complaints yet.</p>
+          </div>
+
+          <div *ngFor="let item of complaints()" class="complaint-card animate-fade-in">
+            <div class="card-head">
+              <h3>{{ item.title }}</h3>
+              <span class="badge-status" [ngClass]="'status-' + item.status.toLowerCase()">{{ item.status }}</span>
+            </div>
+
+            <form *ngIf="editingComplaintId() === item.id; else complaintReadView"
+                  (submit)="$event.preventDefault(); saveComplaint(item.id)"
+                  class="edit-complaint-form">
+              <div class="edit-grid">
+                <div class="form-group">
+                  <label [for]="'edit-title-' + item.id">Title</label>
+                  <input type="text" [id]="'edit-title-' + item.id" [ngModel]="editTitle()" (ngModelChange)="editTitle.set($event)" [name]="'editTitle' + item.id" required>
+                </div>
+
+                <div class="form-group">
+                  <label [for]="'edit-category-' + item.id">Category</label>
+                  <input type="text" [id]="'edit-category-' + item.id" [ngModel]="editCategory()" (ngModelChange)="editCategory.set($event)" [name]="'editCategory' + item.id" required>
+                </div>
+
+                <div class="form-group">
+                  <label [for]="'edit-priority-' + item.id">Priority</label>
+                  <select [id]="'edit-priority-' + item.id" [ngModel]="editPriority()" (ngModelChange)="editPriority.set($event)" [name]="'editPriority' + item.id" class="form-select">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                    <option value="CRITICAL">Critical</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label [for]="'edit-description-' + item.id">Detailed Description</label>
+                <textarea [id]="'edit-description-' + item.id" [ngModel]="editDescription()" (ngModelChange)="editDescription.set($event)" [name]="'editDescription' + item.id" required rows="4"></textarea>
+              </div>
+
+              <div class="card-actions">
+                <button type="submit" class="btn btn-primary btn-sm submit-btn submit-btn-sm">Save Changes</button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEditComplaint()">Cancel</button>
+              </div>
+            </form>
+
+            <ng-template #complaintReadView>
+              <p class="card-description">{{ item.description }}</p>
+            </ng-template>
+
+            <div class="card-footer">
+              <div class="metadata">
+                <span class="meta-item">Category: {{ item.category }}</span>
+                <span class="meta-item">Created: {{ item.createdAt | date:'short' }}</span>
+                <span class="badge-priority" [ngClass]="'priority-' + item.priority.toLowerCase()">{{ item.priority }}</span>
+              </div>
+              <div class="assignee-info" *ngIf="item.assignedToName">
+                Assigned: <span class="assignee-email">{{ item.assignedToName }}</span>
+              </div>
+              <div class="lock-note" *ngIf="!canUserChangeComplaint(item)">
+                Locked after admin acceptance
+              </div>
+              <div class="card-actions" *ngIf="editingComplaintId() !== item.id && canUserChangeComplaint(item)">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="startEditComplaint(item)">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="deleteComplaint(item.id)">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Admin Dashboard Screen -->
+  <main *ngIf="screen() === 'admin'" class="dashboard-screen admin-dashboard animate-fade-in">
+    <section class="panel admin-panel">
+      <div class="panel-header">
+        <h2>System Complaints Console</h2>
+        <button class="btn btn-secondary btn-sm" (click)="loadComplaints()" title="Refresh List">Refresh</button>
+      </div>
+
+      <div class="complaints-list">
+        <div *ngIf="complaints().length === 0" class="empty-state">
+          <span class="empty-icon">No records</span>
+          <p>No complaints exist in the system.</p>
+        </div>
+
+        <div *ngFor="let item of complaints()" class="complaint-card admin-card animate-fade-in">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h3>{{ item.title }}</h3>
+              <span class="meta-item author-meta">Created by: <strong>{{ item.createdByEmail }}</strong></span>
+            </div>
+            <div class="card-status-group">
+              <span class="badge-priority" [ngClass]="'priority-' + item.priority.toLowerCase()">{{ item.priority }}</span>
+              <span class="badge-status" [ngClass]="'status-' + item.status.toLowerCase()">{{ item.status }}</span>
+            </div>
+          </div>
+
+          <p class="card-description">{{ item.description }}</p>
+
+          <div class="admin-card-actions">
+            <div class="metadata">
+              <span class="meta-item">Category: {{ item.category }}</span>
+              <span class="meta-item">Submitted: {{ item.createdAt | date:'short' }}</span>
+            </div>
+            
+            <div class="action-controls">
+              <!-- Assignee Section -->
+              <div class="assignee-control">
+                <span *ngIf="item.assignedToEmail" class="assigned-label">
+                  Assigned to: <strong>{{ item.assignedToEmail === userEmail() ? 'You' : item.assignedToEmail }}</strong>
+                </span>
+                <button *ngIf="!item.assignedToEmail" class="btn btn-secondary btn-sm" (click)="assignToMe(item.id)">
+                  Claim Complaint
+                </button>
+              </div>
+
+              <!-- Status Transitions -->
+              <div class="status-control">
+                <label [for]="'status-select-' + item.id">Update Status:</label>
+                <select [id]="'status-select-' + item.id" class="form-select select-sm" [value]="item.status" (change)="updateStatus(item.id, $any($event.target).value)">
+                  <option value="OPEN">Open</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="RESOLVED">Resolved</option>
+                  <option value="CLOSED">Closed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

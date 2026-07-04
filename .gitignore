@@ -1,0 +1,33 @@
+# Dependencies
+frontend/node_modules/
+
+# Frontend build/cache output
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Backend build/cache output
+backend/build/
+backend/bin/
+backend/target/
+backend/.gradle/
+
+# IDE/editor state
+.vscode/
+backend/.vscode/
+frontend/.vscode/
+.idea/
+backend/.idea/
+frontend/.idea/
+
+# Local environment files
+.env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+
+# OS/system files
+.DS_Store
+Thumbs.db
